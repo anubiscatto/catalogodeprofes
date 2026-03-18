@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Ranking de Profesores ISIL</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+
+  <header>
+    <nav class="menu">
+      <ul>
+        <li><a href="index.html">Inicio</a></li>
+        <li><a href="ranking.html">Ranking</a></li>
+        <li><a href="formulario.html">Formulario</a></li>
+      </ul>
+    </nav>
+    <h1>Ranking de Profesores ISIL</h1>
+  </header>
+
+  <section id="ranking-filtros">
+    <h2>Filtrar Ranking</h2>
+    <div class="filtro-seccion">
+      <h3>Sede</h3>
+      <label><input type="checkbox" class="filtro-sede" value="Miraflores"> Miraflores</label>
+      <label><input type="checkbox" class="filtro-sede" value="La Molina"> La Molina</label>
+      <label><input type="checkbox" class="filtro-sede" value="San Isidro"> San Isidro</label>
+    </div>
+    <div class="filtro-seccion">
+      <h3>Curso</h3>
+      <input type="text" id="filtro-curso-ranking" placeholder="Buscar curso...">
+    </div>
+    <button id="btn-aplicar-ranking">Aplicar filtros</button>
+    <button id="btn-limpiar-ranking">Limpiar filtros</button>
+  </section>
+
+  <main id="ranking-contenido">
+    <section class="ranking-top">
+      <h2>🏆 Top 3 Profesores Mejor Calificados</h2>
+      <div id="ranking-global" class="ranking-lista">
+        <!-- Se cargarán aquí -->
+      </div>
+    </section>
+  </main>
+
+  <!-- Firebase SDK -->
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+  <script>
+    const firebaseConfig = {
+      apiKey: "AIzaSyDJkZ5wm04XQtZc2nsFZVN--zfL7srMWUc",
+      authDomain: "profesores-isil.firebaseapp.com",
+      projectId: "profesores-isil",
+      storageBucket: "profesores-isil.firebasestorage.app",
+      messagingSenderId: "604063057819",
+      appId: "1:604063057819:web:510a9601978183ef14833e"
+    };
+    firebase.initializeApp(firebaseConfig);
+    const db = firebase.firestore();
+
+    let profesoresCache = [];
+
+    function mostrarTop3(profesores) {
+      const cont = document.getElementById("ranking-global");
+      cont.innerHTML = "";
+      profesores.slice(0, 3).forEach((prof, i) => {
+        const div = document.createElement("div");
+        div.classList.add("profesor");
+        div.innerHTML = `
+          <img src="${prof.foto}" alt="${prof.nombre}" class="foto-profesor">
+          <h3>#${i + 1} – ${prof.nombre}</h3>
+          <p>⭐ ${prof.estrellas || 'N/A'}</p>
+          <p><strong>Cursos:</strong> ${prof.cursos.join(", ")}</p>
+          <p><strong>Sedes:</strong> ${prof.sedes.join(", ")}</p>
+        `;
+        cont.appendChild(div);
+      });
+      if (profesores.length === 0) {
+        cont.innerHTML = "<p>No hay profesores que cumplan los filtros.</p>";
+      }
+    }
+
+    function aplicarFiltrosRanking() {
+      const sedes = Array.from(document.querySelectorAll(".filtro-sede:checked")).map(cb => cb.value);
+      const cursoTexto = document.getElementById("filtro-curso-ranking").value.toLowerCase().trim();
+
+      let lista = profesoresCache.filter(prof => {
+        const okSede = sedes.length === 0 || prof.sedes.some(s => sedes.includes(s));
+        const okCurso = cursoTexto === "" || prof.cursos.some(c => c.toLowerCase().includes(cursoTexto));
+        return okSede && okCurso;
+      });
+
+      lista.sort((a, b) => (b.estrellas || 0) - (a.estrellas || 0));
+      mostrarTop3(lista);
+    }
+
+    function cargarRankingGlobal() {
+      db.collection("profesores")
+        .where("aprobado", "==", true)
+        .get()
+        .then(ss => {
+          profesoresCache = ss.docs.map(d => d.data());
+          profesoresCache.sort((a, b) => (b.estrellas || 0) - (a.estrellas || 0));
+          mostrarTop3(profesoresCache);
+        });
+    }
+
+    document.getElementById("btn-aplicar-ranking").addEventListener("click", aplicarFiltrosRanking);
+    document.getElementById("btn-limpiar-ranking").addEventListener("click", () => {
+      document.querySelectorAll(".filtro-sede").forEach(cb => cb.checked = false);
+      document.getElementById("filtro-curso-ranking").value = "";
+      mostrarTop3(profesoresCache);
+    });
+
+    window.addEventListener("DOMContentLoaded", cargarRankingGlobal);
+  </script>
+
+</body>
+</html>

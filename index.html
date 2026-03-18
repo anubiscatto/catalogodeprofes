@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Catálogo de Profesores ISIL</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+
+  <header>
+    <nav class="menu">
+      <ul>
+        <li><a href="index.html">Inicio</a></li>
+        <li><a href="ranking.html">Ranking</a></li>
+        <li><a href="formulario.html">Formulario</a></li>
+      </ul>
+    </nav>
+    <h1>Catálogo de Profesores ISIL</h1>
+    <button id="btn-admin" onclick="entrarComoAdmin()" role="button">Entrar como administradora</button>
+  </header>
+
+  <!-- Filtros -->
+  <section id="filtros">
+    <button id="toggle-filtros">Mostrar filtros</button>
+    <div id="filtros-contenido" class="oculto">
+      <h2>Filtrar profesores</h2>
+
+      <div class="filtro-seccion">
+        <h3>Sede</h3>
+        <label><input type="checkbox" class="filtro-sede" value="Miraflores"> ISIL Miraflores</label>
+        <label><input type="checkbox" class="filtro-sede" value="La Molina"> ISIL La Molina</label>
+        <label><input type="checkbox" class="filtro-sede" value="San Isidro"> ISIL San Isidro</label>
+        <button id="limpiar-sedes">Limpiar sede</button>
+      </div>
+
+      <div class="filtro-seccion">
+        <h3>Curso(s)</h3>
+        <label for="filtro-curso" class="oculto">Buscar curso</label>
+        <input type="text" id="filtro-curso" placeholder="Buscar curso...">
+      </div>
+
+      <div class="filtro-seccion">
+        <h3>Calificación</h3>
+        <label for="tipo-filtro-calificacion" class="oculto">Ordenar por calificación</label>
+        <select id="tipo-filtro-calificacion">
+          <option value="asc">De menor a mayor</option>
+          <option value="desc">De mayor a menor</option>
+          <option value="personalizado">Personalizado</option>
+        </select>
+
+        <div id="personalizado-estrellas" class="oculto">
+          <div class="estrellas-selector" aria-label="Seleccionar calificación mínima">
+            <span data-valor="1">☆</span>
+            <span data-valor="2">☆</span>
+            <span data-valor="3">☆</span>
+            <span data-valor="4">☆</span>
+            <span data-valor="5">☆</span>
+          </div>
+          <button id="limpiar-estrellas">Limpiar filtro</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <main>
+    <div id="profesores-lista">
+      <!-- Profesores cargados dinámicamente -->
+    </div>
+
+    <p id="mensaje-vacio" class="oculto" style="text-align:center; margin-top: 30px; font-size: 1.1em; color: #888;">
+      No se encontraron profesores que coincidan con los filtros.
+    </p>
+  </main>
+
+  <!-- Modal de comentarios -->
+  <div id="comentario-modal" class="modal oculto" role="dialog" aria-modal="true">
+    <div class="modal-contenido">
+      <span class="cerrar" onclick="cerrarModal()" aria-label="Cerrar">&times;</span>
+      <h2 id="modal-titulo">Comentarios</h2>
+
+      <div id="comentarios-aprobados"></div>
+
+      <form id="comentario-form">
+        <h3>Dejar un comentario</h3>
+        <label for="nombre">Tu nombre:</label>
+        <input type="text" id="nombre" required>
+
+        <label for="comentario">Comentario:</label>
+        <textarea id="comentario" required></textarea>
+
+        <label for="estrellas">Puntaje (1 a 5):</label>
+        <input type="number" id="estrellas" min="1" max="5" required>
+
+        <button type="submit">Enviar comentario</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Panel de administración -->
+  <section id="admin-panel" class="oculto">
+    <h2>Panel de Administración</h2>
+
+    <!-- Profesores pendientes -->
+    <div>
+      <h3>Profesores pendientes</h3>
+      <div id="pendientes-container" style="display: flex; flex-wrap: wrap; gap: 20px;"></div>
+    </div>
+
+    <!-- Comentarios pendientes -->
+    <div style="margin-top: 40px;">
+      <h3>Comentarios pendientes</h3>
+      <div id="comentarios-pendientes-container"></div>
+    </div>
+  </section>
+
+  <!-- Firebase SDK -->
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-storage-compat.js"></script>
+
+  <script>
+    const firebaseConfig = {
+      apiKey: "AIzaSyDJkZ5wm04XQtZc2nsFZVN--zfL7srMWUc",
+      authDomain: "profesores-isil.firebaseapp.com",
+      projectId: "profesores-isil",
+      storageBucket: "profesores-isil.firebasestorage.app",
+      messagingSenderId: "604063057819",
+      appId: "1:604063057819:web:510a9601978183ef14833e"
+    };
+
+    firebase.initializeApp(firebaseConfig);
+    const db = firebase.firestore();
+    const storage = firebase.storage();
+  </script>
+
+  <!-- Script principal -->
+  <script src="script.js"></script>
+
+</body>
+</html>

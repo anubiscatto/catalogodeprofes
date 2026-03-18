@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Registro de Profesores ISIL</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+
+  <header>
+    <nav class="menu">
+      <ul>
+        <li><a href="index.html">Inicio</a></li>
+        <li><a href="ranking.html">Ranking</a></li>
+        <li><a href="formulario.html">Formulario</a></li>
+      </ul>
+    </nav>
+    <h1>Agregar profesor</h1>
+  </header>
+
+  <main style="max-width: 600px; margin: 160px auto 60px auto; padding: 20px;">
+    <section id="registro-profesor">
+      <h2>¿Quieres agregar a un profesor?</h2>
+      <form id="form-profesor">
+        <label for="prof-nombre">Nombre del profesor:</label>
+        <input type="text" id="prof-nombre" required>
+
+        <label for="prof-cursos">Cursos que enseña (separados por coma):</label>
+        <input type="text" id="prof-cursos" required>
+
+        <label for="prof-sedes">Sedes donde enseña (separadas por coma):</label>
+        <input type="text" id="prof-sedes" required>
+
+        <label for="prof-foto">Sube una foto (cuadrada, JPG o PNG, máx. 1MB):</label>
+        <input type="file" id="prof-foto" accept="image/png, image/jpeg" required>
+
+        <button type="submit">Enviar solicitud</button>
+      </form>
+    </section>
+  </main>
+
+  <!-- Firebase SDK -->
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-storage-compat.js"></script>
+
+<script>
+const firebaseConfig = {
+  apiKey: "AIzaSyDJkZ5wm04XQtZc2nsFZVN--zfL7srMWUc",
+  authDomain: "profesores-isil.firebaseapp.com",
+  projectId: "profesores-isil",
+  storageBucket: "profesores-isil.appspot.com", // ← CORREGIDO
+  messagingSenderId: "604063057819",
+  appId: "1:604063057819:web:510a9601978183ef14833e"
+};
+
+  firebase.initializeApp(firebaseConfig);
+  const db = firebase.firestore();
+  const storage = firebase.storage();
+</script>
+
+  <!-- Script con la lógica del formulario -->
+  <script src="script-formulario.js"></script>
+
+</body>
+</html>
